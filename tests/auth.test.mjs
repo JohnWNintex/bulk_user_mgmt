@@ -7,7 +7,6 @@ describe('auth', () => {
   beforeAll(async () => {
     const nintexLib = NintexLib();
     await nintexLib.getServiceToken();
-
     await nintexLib.cleanUpUserByName('test_');
   });
 
@@ -30,7 +29,6 @@ describe('auth', () => {
     const serviceToken = await nintexLib.getServiceToken();
 
     const users = await nintexLib.getUsersInTenant();
-    console.log(users);
     expect(users.length).not.toBe(0);
     expect(users[0].id).not.toBe(undefined);
   });
@@ -39,8 +37,8 @@ describe('auth', () => {
     const nintexLib = NintexLib();
     await nintexLib.getServiceToken();
     const createTestUser = await nintexLib.createUser("test_deleteuser@nintex.com", "designer", "firstName", "lastName");
-
-    const deletedUser = await nintexLib.deleteUser("test_deleteuser@nintex.com", "designer", "firstName", "lastName");
+    console.log(createTestUser);
+    const deletedUser = await nintexLib.deleteUser(createTestUser.id);
     expect(deletedUser).not.toBe(undefined);
   }); 
 

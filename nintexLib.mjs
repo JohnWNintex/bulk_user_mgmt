@@ -10,7 +10,7 @@ export const NintexLib = (env = "TEST") => {
   const authEndpoint = `https://${domain[env]}/authentication/v1/token`;
   const usersEndpoint = `https://${domain[env]}/tenants/v1/users`;
 
-  getServiceToken = async () => {
+  const getServiceToken = async () => {
     const client_id = process.env.CLIENT_ID;
     const client_secret = process.env.CLIENT_SECRET;
     const body = {
@@ -27,12 +27,16 @@ export const NintexLib = (env = "TEST") => {
       body: JSON.stringify(body)
     });
 
+    if (tokenResponse.status != 200) {
+      throw Error(`Failed to get service token: ${tokenResponse.status}, statusText: ${tokenResposne.statusText}`);
+    }
+
     token = await tokenResponse.json();
 
     return token;
   }
 
-  getUsersInTenant = async () => {
+  const getUsersInTenant = async () => {
     const getUsersResponse = await fetch(usersEndpoint, 
       {
         method: "GET",
@@ -46,25 +50,27 @@ export const NintexLib = (env = "TEST") => {
     return (await getUsersResponse.json()).users;
   }
 
-  deleteUser = async (userId) => {
+  const deleteUser = async (userId) => {
+    console.log(userId);
     const deleteUserResponse = await fetch(usersEndpoint + `/${userId}`, 
       {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${token.access_token}`,
-          "Content-Type": "application/json"
+          Accept: 'application/problem+json'
         },
       }
     );
+    console.log(deleteUserResponse);
 
-    if (deleteUserResponse.status != 201) {
+    if (deleteUserResponse.status != 204) {
       throw Error(`Failed with status: ${deleteUserResponse.status}, statusText: ${deleteUserResponse.statusText}`)
     }
 
     return deleteUserResponse.json();
   }
 
-  createUser = async (email, role, firstName, lastName) => {
+  const createUser = async (email, role, firstName, lastName) => {
     const body = {
       email,
       firstName,
@@ -83,7 +89,6 @@ export const NintexLib = (env = "TEST") => {
       }
     );
 
-    console.log(token.access_token);
     if (createUserResponse.status != 201) {
       throw Error(`Failed with status: ${createUserResponse.status}, statusText: ${createUserResponse.statusText}`)
     }
@@ -91,11 +96,12 @@ export const NintexLib = (env = "TEST") => {
     return createUserResponse.json();
   }
 
-  cleanUpUserByName = async (name) => {
+  const cleanUpUserByName = async (name) => {
     const users = await getUsersInTenant();
 
     for (let i=0; i<users.length; i++) {
       if (users[i].email.includes(name)) {
+        console.log(`deleting user: ${users[i].email}, id: ${users[i].id}`);
         await deleteUser(users[i].id)
       }
     }
