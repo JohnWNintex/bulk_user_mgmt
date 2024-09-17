@@ -1,9 +1,14 @@
 
 
 
-export const NintexLib = () => {
+export const NintexLib = (env = "TEST") => {
   let token = undefined;
-  const authEndpoint = "https://us.nintextest.io/authentication/v1/token";
+  const domain = {
+    "PROD": "us.nintex.io",
+    "TEST": "us.nintextest.io",
+  };
+  const authEndpoint = `https://${domain[env]}/authentication/v1/token`;
+  const usersEndpoint = `https://${domain[env]}/tenants/v1/users`;
 
   getServiceToken = async () => {
     const client_id = process.env.CLIENT_ID;
@@ -22,10 +27,85 @@ export const NintexLib = () => {
       body: JSON.stringify(body)
     });
 
-    return await tokenResponse.json();
+    token = await tokenResponse.json();
+
+    return token;
+  }
+
+  getUsersInTenant = async () => {
+    const getUsersResponse = await fetch(usersEndpoint, 
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token.access_token}`,
+          "Content-Type": "application/json"
+        },
+      }
+    );
+
+    return (await getUsersResponse.json()).users;
+  }
+
+  deleteUser = async (userId) => {
+    const deleteUserResponse = await fetch(usersEndpoint + `/${userId}`, 
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token.access_token}`,
+          "Content-Type": "application/json"
+        },
+      }
+    );
+
+    if (deleteUserResponse.status != 201) {
+      throw Error(`Failed with status: ${deleteUserResponse.status}, statusText: ${deleteUserResponse.statusText}`)
+    }
+
+    return deleteUserResponse.json();
+  }
+
+  createUser = async (email, role, firstName, lastName) => {
+    const body = {
+      email,
+      firstName,
+      lastName,
+      role 
+    };
+
+    const createUserResponse = await fetch(usersEndpoint, 
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token.access_token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      }
+    );
+
+    console.log(token.access_token);
+    if (createUserResponse.status != 201) {
+      throw Error(`Failed with status: ${createUserResponse.status}, statusText: ${createUserResponse.statusText}`)
+    }
+
+    return createUserResponse.json();
+  }
+
+  cleanUpUserByName = async (name) => {
+    const users = await getUsersInTenant();
+
+    for (let i=0; i<users.length; i++) {
+      if (users[i].email.includes(name)) {
+        await deleteUser(users[i].id)
+      }
+    }
   }
 
   return {
-    getServiceToken
+    getServiceToken,
+    createUser,
+    getUsersInTenant,
+    deleteUser,
+    cleanUpUserByName
   }
 }
