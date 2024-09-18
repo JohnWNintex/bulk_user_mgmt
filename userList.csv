@@ -1,2 +1,5 @@
-email,firstName,lastName,role
-test_1@nintex.com,test_1_firstName,test_2_lastName,designer
+email,firstName,lastName,username,role,NLX_role
+test_1@nintex.com,test_1_firstName,test_1_lastName,test_1@nintex.com,designer,builder
+test_2@nintex.com,test_2_firstName,test_2_lastName,test_2@nintex.com,designer,builder
+test_3@nintex.com,test_3_firstName,test_3_lastName,test_3@nintex.com,designer,builder
+test_4@nintex.com,test_4_firstName,test_4_lastName,test_4@nintex.com,designer,builder

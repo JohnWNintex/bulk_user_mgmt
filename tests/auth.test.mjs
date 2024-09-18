@@ -9,6 +9,12 @@ describe('auth', () => {
     await nintexLib.getServiceToken();
     await nintexLib.cleanUpUserByName('test_');
   });
+  
+  afterAll(async () => {
+    const nintexLib = NintexLib();
+    await nintexLib.getServiceToken();
+    await nintexLib.cleanUpUserByName('test_');
+  });
 
   it('Gets the client secret and client ID', () => {
     expect(process.env.CLIENT_ID).not.toBe(undefined);
@@ -37,7 +43,6 @@ describe('auth', () => {
     const nintexLib = NintexLib();
     await nintexLib.getServiceToken();
     const createTestUser = await nintexLib.createUser("test_deleteuser@nintex.com", "designer", "firstName", "lastName");
-    console.log(createTestUser);
     const deletedUser = await nintexLib.deleteUser(createTestUser.id);
     expect(deletedUser).not.toBe(undefined);
   }); 

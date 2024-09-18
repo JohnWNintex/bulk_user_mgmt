@@ -10,7 +10,11 @@ const createUsers = async (userList) => {
   for (let i=0; i<userList.length; i++) {
     const user = userList[i];
     console.log(`Creating user: ${user.email}, ${user.role}`)
-    nintexLib.createUser(user.email, user.role, user.firstName, user.lastName);
+    try {
+      await nintexLib.createUser(user.email, user.role, user.firstName, user.lastName);
+    } catch (error) {
+      console.log(`Failed to create user: `, user);
+    }
   }
 }
 

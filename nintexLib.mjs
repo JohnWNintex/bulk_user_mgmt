@@ -51,7 +51,6 @@ export const NintexLib = (env = "TEST") => {
   }
 
   const deleteUser = async (userId) => {
-    console.log(userId);
     const deleteUserResponse = await fetch(usersEndpoint + `/${userId}`, 
       {
         method: "DELETE",
@@ -61,13 +60,12 @@ export const NintexLib = (env = "TEST") => {
         },
       }
     );
-    console.log(deleteUserResponse);
 
-    if (deleteUserResponse.status != 204) {
+    if (deleteUserResponse.status !== 204) {
       throw Error(`Failed with status: ${deleteUserResponse.status}, statusText: ${deleteUserResponse.statusText}`)
     }
 
-    return deleteUserResponse.json();
+    return deleteUserResponse;
   }
 
   const createUser = async (email, role, firstName, lastName) => {
@@ -89,7 +87,7 @@ export const NintexLib = (env = "TEST") => {
       }
     );
 
-    if (createUserResponse.status != 201) {
+    if (createUserResponse.status !== 201) {
       throw Error(`Failed with status: ${createUserResponse.status}, statusText: ${createUserResponse.statusText}`)
     }
 
