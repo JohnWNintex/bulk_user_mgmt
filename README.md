@@ -1,3 +1,6 @@
+# To install:
+yarn install
+
 # To Run:
 node --experimental-vm-modules ./main.mjs userList.csv 
 
