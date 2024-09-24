@@ -36,6 +36,21 @@ export const NintexLib = (env = "TEST") => {
     return token;
   }
 
+  const isUserInTenantByEmail = async (email) => {
+    const users = await getUsersInTenant();
+
+    if (users) {
+      for (let i=0; i<users.length; i++) {
+        if (users[i].email.toLowerCase() === email.toLowerCase()) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+
   const getUsersInTenant = async () => {
     const getUsersResponse = await fetch(usersEndpoint, 
       {
@@ -110,6 +125,7 @@ export const NintexLib = (env = "TEST") => {
     createUser,
     getUsersInTenant,
     deleteUser,
-    cleanUpUserByName
+    cleanUpUserByName,
+    isUserInTenantByEmail
   }
 }

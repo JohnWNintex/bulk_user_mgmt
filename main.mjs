@@ -11,11 +11,17 @@ const createUsers = async (userList) => {
 
   for (let i=0; i<userList.length; i++) {
     const user = userList[i];
+    if (nintexLib.isUserInTenantByEmail(user.email) === true) {
+      console.log("Skipping user already in tenant: ", user.email);
+      continue;
+    }
+
     console.log(`Creating user: ${user.email}, ${user.role}`)
     try {
       await nintexLib.createUser(user.email, user.role, user.firstName, user.lastName);
     } catch (error) {
       console.log(`Failed to create user: `, user);
+      console.log(error);
     }
   }
 }

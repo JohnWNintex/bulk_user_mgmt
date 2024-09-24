@@ -1,6 +1,7 @@
-import 'dotenv/config';
+import { config } from 'dotenv';
 import { NintexLib } from '../nintexLib.mjs';
 
+config({ path: './.test_env'});
 
 describe('auth', () => {
 
@@ -14,6 +15,23 @@ describe('auth', () => {
     const nintexLib = NintexLib();
     await nintexLib.getServiceToken();
     await nintexLib.cleanUpUserByName('test_');
+  });
+
+  it('Checks if a user exists before trying to add it', async () => {
+    const nintexLib = NintexLib();
+    const serviceToken = await nintexLib.getServiceToken();
+    const testUser = await nintexLib.createUser('test_checkUserExists@nintex.com', 'developer', 'test', 'user');
+
+    const isUserInTenant = await nintexLib.isUserInTenantByEmail('test_checkUserExists@nintex.com');
+    expect(isUserInTenant).toBe(true);
+  });
+  
+  it('Checks if a user does not exist', async () => {
+    const nintexLib = NintexLib();
+    const serviceToken = await nintexLib.getServiceToken();
+
+    const isUserInTenant = await nintexLib.isUserInTenantByEmail('test_thisuserneverexists@nintex.com');
+    expect(isUserInTenant).toBe(false);
   });
 
   it('Gets the client secret and client ID', () => {
