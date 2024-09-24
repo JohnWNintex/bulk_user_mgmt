@@ -3,8 +3,10 @@ import { NintexLib } from "./nintexLib.mjs";
 import csv from 'csv-parser';
 import fs from 'fs';
 
+const nintex_env = process.env.NINTEX_ENV ? process.env.NINTEX_ENV : "TEST";
+
 const createUsers = async (userList) => {
-  const nintexLib = NintexLib("TEST");
+  const nintexLib = NintexLib(nintex_env);
   await nintexLib.getServiceToken();
 
   for (let i=0; i<userList.length; i++) {
