@@ -9,9 +9,13 @@ const createUsers = async (userList) => {
   const nintexLib = NintexLib(nintex_env);
   await nintexLib.getServiceToken();
 
+  const errors = [];
+
   for (let i=0; i<userList.length; i++) {
+    await new Promise(resolve => setTimeout(resolve, 3000));
     const user = userList[i];
-    if (nintexLib.isUserInTenantByEmail(user.email) === true) {
+    const isUserInTenant = await nintexLib.isUserInTenantByEmail(user.email);
+    if (isUserInTenant === true) {
       console.log("Skipping user already in tenant: ", user.email);
       continue;
     }
@@ -20,10 +24,18 @@ const createUsers = async (userList) => {
     try {
       await nintexLib.createUser(user.email, user.role, user.firstName, user.lastName);
     } catch (error) {
+      errors.push(user);
       console.log(`Failed to create user: `, user);
-      console.log(error);
+      console.log(error.message);
     }
+
   }
+
+  console.log("Errors: \n");
+  errors.forEach((error) => {
+    const { email, firstName, lastName, role } = error;
+    console.log(`${email},${firstName},${lastName},${role}`)
+  });
 }
 
 const main = async (args) => {
