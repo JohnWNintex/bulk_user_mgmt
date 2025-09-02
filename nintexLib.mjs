@@ -1,14 +1,14 @@
 
 
 
-export const NintexLib = (env = "TEST") => {
+export const NintexLib = (env = "TEST", region = "us") => {
   let token = undefined;
   const domain = {
-    "PROD": "us.nintex.io",
-    "TEST": "us.nintextest.io",
+    "PROD": "nintex.io",
+    "TEST": "nintextest.io",
   };
-  const authEndpoint = `https://${domain[env]}/authentication/v1/token`;
-  const usersEndpoint = `https://${domain[env]}/tenants/v1/users`;
+  const authEndpoint = `https://${region}.${domain[env]}/authentication/v1/token`;
+  const usersEndpoint = `https://${region}.${domain[env]}/tenants/v1/users`;
 
   const getServiceToken = async () => {
     const client_id = process.env.CLIENT_ID;

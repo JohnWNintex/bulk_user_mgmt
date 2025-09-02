@@ -72,6 +72,17 @@ describe('auth', () => {
     const user = await nintexLib.createUser("test_createuser@nintex.com", "designer", "firstName", "lastName");
     expect(user).not.toBe(undefined);
   });
+
+  it.only("Retrieves list of users in a tenant", async () => {
+    const nintexLib = NintexLib();
+    const serviceToken = await nintexLib.getServiceToken();
+
+    const user = await nintexLib.getUsersInTenant();
+    expect(users.length).not.toBe(0);
+
+    const userIds = 
+
+  });
 });
 
 
